@@ -303,7 +303,22 @@ func suppressEquivalentFunctionNameOrARN(k, old, new string, d *schema.ResourceD
 	// Try to convert the old and new values from ARN to function name
 	oldFunctionName, oldFunctionNameErr := getFunctionNameFromARN(old)
 	newFunctionName, newFunctionNameErr := getFunctionNameFromARN(new)
-	return (oldFunctionName == new && oldFunctionNameErr == nil) || (newFunctionName == old && newFunctionNameErr == nil)
+	return (oldFunctionName == new && oldFunctionNameErr == nil) || (newFunctionName == old && newFunctionNameErr == nil) || isPartialFunctionARNOf(new, old)
+}
+
+// isPartialFunctionARNOf reports whether value is a shorter form of the function ARN that keeps its
+// qualifier or account ID, such as "my-function:ALIAS" or "123456789012:function:my-function".
+func isPartialFunctionARNOf(value, arn string) bool {
+	if !strings.HasPrefix(arn, "arn:") {
+		return false
+	}
+
+	// "name:qualifier" leaves out "function:", the other forms include it.
+	if strings.HasSuffix(arn, ":function:"+value) {
+		return true
+	}
+
+	return strings.Contains(value, "function:") && strings.HasSuffix(arn, ":"+value)
 }
 
 var _ inttypes.SDKv2ImportID = aliasImportID{}

@@ -22,6 +22,43 @@ import (
 	"github.com/hashicorp/terraform-provider-aws/names"
 )
 
+func TestSuppressEquivalentFunctionNameOrARN(t *testing.T) {
+	t.Parallel()
+
+	const (
+		functionARN = "arn:aws:lambda:us-west-2:123456789012:function:my-function"          // lintignore:AWSAT003,AWSAT005
+		aliasARN    = "arn:aws:lambda:us-west-2:123456789012:function:my-function:my-alias" // lintignore:AWSAT003,AWSAT005
+	)
+
+	testCases := map[string]struct {
+		old, new string
+		want     bool
+	}{
+		"name":                       {old: functionARN, new: "my-function", want: true},
+		"name and qualifier":         {old: aliasARN, new: "my-function:my-alias", want: true},
+		"partial ARN":                {old: functionARN, new: "123456789012:function:my-function", want: true},
+		"partial ARN with qualifier": {old: aliasARN, new: "123456789012:function:my-function:my-alias", want: true},
+		"function prefix":            {old: aliasARN, new: "function:my-function:my-alias", want: true},
+		"other function":             {old: aliasARN, new: "other-function:my-alias", want: false},
+		"qualifier dropped":          {old: aliasARN, new: "function:my-function", want: false},
+		"other qualifier":            {old: aliasARN, new: "my-function:other-alias", want: false},
+		"qualifier added":            {old: functionARN, new: "my-function:my-alias", want: false},
+		"other account":              {old: aliasARN, new: "210987654321:function:my-function:my-alias", want: false},
+		"tail of the name":           {old: aliasARN, new: "function:my-alias", want: false},
+	}
+
+	for name, testCase := range testCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			got := tflambda.SuppressEquivalentFunctionNameOrARN("function_name", testCase.old, testCase.new, nil)
+			if got != testCase.want {
+				t.Errorf("SuppressEquivalentFunctionNameOrARN(%q, %q) = %t, want %t", testCase.old, testCase.new, got, testCase.want)
+			}
+		})
+	}
+}
+
 func TestAccLambdaAlias_basic(t *testing.T) {
 	ctx := acctest.Context(t)
 	var conf lambda.GetAliasOutput

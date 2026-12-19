@@ -1,0 +1,5 @@
+kind: bug
+time: 2026-12-19T18:06:58.326869-05:00
+custom:
+    Body: Fix perpetual diff when `function_name` is a function name with a qualifier or a partial ARN
+    Impact: resource/aws_lambda_event_source_mapping

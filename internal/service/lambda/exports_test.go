@@ -37,6 +37,7 @@ var (
 	FindRuntimeManagementConfigByTwoPartKey      = findRuntimeManagementConfigByTwoPartKey
 	FunctionEventInvokeConfigParseResourceID     = functionEventInvokeConfigParseResourceID
 	GetFunctionNameFromARN                       = getFunctionNameFromARN
+	SuppressEquivalentFunctionNameOrARN          = suppressEquivalentFunctionNameOrARN
 	GetQualifierFromAliasOrVersionARN            = getQualifierFromAliasOrVersionARN
 	LayerNameFromARN                             = layerNameFromARN
 	LayerVersionParseResourceID                  = layerVersionParseResourceID
